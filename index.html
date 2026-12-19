@@ -364,7 +364,7 @@
   <!-- BLOCCO 8: fondo pagina -->
   <footer>
     <div class="contenitore">
-      <p>Fokus è un'app inventata: questo è un sito di prova per esercitarsi. Nessun dato viene inviato.</p>
+      <p>Fokus è un'app inventata: questo è un sito di prova per esercitarsi. </p>
     </div>
   </footer>
 
@@ -409,11 +409,28 @@
     window.addEventListener('resize', aggiornaScena);
     aggiornaScena();
 
-    // Il modulo finto: mostra un messaggio, non invia niente
-    document.getElementById('modulo').addEventListener('submit', (evento) => {
+    // Il modulo vero: manda l'email alla funzione su Vercel
+    document.getElementById('modulo').addEventListener('submit', async (evento) => {
       evento.preventDefault();
-      document.getElementById('grazie').textContent = 'Fatto, ti avvisiamo al lancio (sito di prova: nessun dato inviato)';
-      evento.target.reset();
+      const modulo = evento.target;
+      const messaggio = document.getElementById('grazie');
+      const bottone = modulo.querySelector('button');
+      bottone.disabled = true;
+      messaggio.textContent = 'Invio in corso...';
+      try {
+        const risposta = await fetch('/api/iscrizione', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: modulo.email.value }),
+        });
+        if (!risposta.ok) throw new Error();
+        messaggio.textContent = 'Fatto, controlla la tua email (anche nello Spam)';
+        modulo.reset();
+      } catch {
+        messaggio.textContent = 'Invio non riuscito, riprova tra poco';
+      } finally {
+        bottone.disabled = false;
+      }
     });
   </script>
 </body>
