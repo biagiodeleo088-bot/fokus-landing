@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fokus – Il telefono resta giù, i voti salgono</title>
+  <meta name="description" content="Fokus blocca le app che ti distraggono mentre studi e ti premia con punti per ogni minuto di concentrazione.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Colori: la scrivania di chi studia */
+      --carta: #FAF7F0;
+      --carta-2: #F2EDE3;
+      --inchiostro: #1C1B19;
+      --testo-2: #57534E;
+      --testo-3: #6B6560;
+      --linea: rgba(28, 27, 25, 0.10);
+      --evidenziatore: #FDE047;
+      --chiaro-su-scuro: #D6D3D1;
+      --bianco: #FFFFFF;
+      --curva: cubic-bezier(.16, 1, .3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--carta);
+      color: var(--inchiostro);
+      line-height: 1.6;
+      font-size: 18px;
+    }
+    .contenitore { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+    h1, h2, h3 { font-weight: 600; line-height: 1.1; text-wrap: balance; }
+    h1 { font-size: clamp(2.25rem, 4.8vw, 3.75rem); letter-spacing: -0.03em; text-wrap: wrap; }
+    h2 { font-size: clamp(1.75rem, 3.6vw, 2.5rem); letter-spacing: -0.02em; margin-bottom: 16px; }
+    h3 { font-size: 1.125rem; margin-bottom: 4px; font-weight: 600; }
+    p  { color: var(--testo-2); }
+    svg.icona { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+    /* Il dettaglio firma: un tratto di evidenziatore */
+    .evidenzia {
+      background: linear-gradient(transparent 58%, var(--evidenziatore) 58%, var(--evidenziatore) 92%, transparent 92%);
+      padding: 0 4px; margin: 0 -4px;
+    }
+
+    .salta { position: absolute; left: -9999px; top: 8px; background: var(--inchiostro); color: var(--bianco); padding: 8px 16px; border-radius: 8px; z-index: 100; }
+    .salta:focus { left: 8px; }
+
+    /* Pulsanti */
+    .bottone {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 48px; padding: 12px 24px;
+      background: var(--inchiostro); color: var(--bianco);
+      text-decoration: none; font-family: inherit; font-weight: 500; font-size: 1rem;
+      border-radius: 10px; border: none; cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+    .bottone:hover { background: #3A3835; }
+    .bottone:active { transform: scale(0.98); }
+    a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--inchiostro); outline-offset: 4px;
+    }
+
+    /* Barra in alto */
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(250, 247, 240, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--linea);
+    }
+    .barra { display: flex; justify-content: space-between; align-items: center; height: 64px; }
+    .logo { font-weight: 600; font-size: 1.25rem; text-decoration: none; color: var(--inchiostro); letter-spacing: -0.02em; }
+    .barra .bottone { min-height: 40px; padding: 8px 16px; font-size: 0.9375rem; }
+
+    section { padding: 96px 0; scroll-margin-top: 64px; }
+
+    /* EROE: titolo a sinistra, telefono a destra che si blocca mentre scorri */
+    .eroe { height: 210vh; padding: 0; position: relative; }
+    .eroe-fissa {
+      position: sticky; top: 64px;
+      height: calc(100vh - 64px); height: calc(100dvh - 64px);
+      display: flex; align-items: center;
+    }
+    .eroe-griglia { display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; align-items: center; width: 100%; }
+    .eroe p.sotto { font-size: 1.25rem; max-width: 520px; margin: 24px 0 32px; }
+    .nota { font-size: 0.9375rem; margin-top: 16px; color: var(--testo-3); }
+
+    .scena { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+    .telefono {
+      width: 260px; height: 520px;
+      background: var(--inchiostro);
+      border-radius: 44px; padding: 12px;
+      box-shadow: 0 24px 48px rgba(28, 27, 25, 0.16);
+    }
+    .schermo {
+      width: 100%; height: 100%;
+      border-radius: 32px;
+      background: var(--carta-2);
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: background-color 0.5s var(--curva);
+    }
+    .ora { position: absolute; top: 16px; left: 0; right: 0; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 0.75rem; color: var(--testo-3); transition: color 0.5s var(--curva); }
+    .notifica {
+      position: absolute; left: 12px; right: 12px;
+      display: flex; gap: 12px; align-items: center; text-align: left;
+      background: var(--bianco); color: var(--inchiostro);
+      border-radius: 16px; padding: 12px;
+      font-size: 0.8125rem; line-height: 1.3;
+      box-shadow: 0 1px 2px rgba(28, 27, 25, 0.08);
+      transition: opacity 0.35s var(--curva), transform 0.35s var(--curva);
+    }
+    .notifica svg.icona { width: 18px; height: 18px; color: var(--testo-2); }
+    .notifica small { display: block; color: var(--testo-3); font-size: 0.6875rem; }
+    .notifica.n1 { top: 48px; }
+    .notifica.n2 { top: 128px; transition-delay: 0.04s; }
+    .notifica.n3 { top: 200px; transition-delay: 0.08s; }
+    .blocco { text-align: center; color: var(--chiaro-su-scuro); opacity: 0; transform: translateY(8px); transition: opacity 0.5s var(--curva), transform 0.5s var(--curva); }
+    .blocco svg.icona { width: 40px; height: 40px; color: var(--chiaro-su-scuro); margin-bottom: 12px; }
+    .punti { font-family: "JetBrains Mono", monospace; font-size: 3rem; font-weight: 500; line-height: 1; color: var(--inchiostro); font-variant-numeric: tabular-nums; }
+    .punti-sfondo { display: inline-block; background: var(--evidenziatore); padding: 4px 12px; border-radius: 6px; }
+    .punti-etichetta { font-size: 0.8125rem; margin-top: 12px; }
+    .schermo.bloccato { background: var(--inchiostro); }
+    .schermo.bloccato .ora { color: var(--chiaro-su-scuro); }
+    .schermo.bloccato .notifica { opacity: 0; transform: translateY(-16px); }
+    .schermo.bloccato .blocco { opacity: 1; transform: none; }
+    .didascalia { font-size: 0.9375rem; color: var(--testo-3); min-height: 1.6em; text-align: center; }
+    .didascalia strong { color: var(--inchiostro); font-weight: 600; }
+
+    /* Il problema */
+    .problema { background: var(--inchiostro); }
+    .problema h2 { color: var(--bianco); max-width: 760px; }
+    .problema p { color: var(--chiaro-su-scuro); max-width: 600px; font-size: 1.125rem; }
+
+    /* Come funziona: tre passi in fila, separati da una linea */
+    .passi { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 48px; border-top: 1px solid var(--linea); }
+    .passo { padding: 24px 32px 0 0; }
+    .passo + .passo { padding-left: 32px; border-left: 1px solid var(--linea); }
+    .passo-num { font-family: "JetBrains Mono", monospace; font-size: 0.875rem; color: var(--testo-3); display: block; margin-bottom: 16px; }
+
+    /* Premi: titolo a sinistra, elenco a destra */
+    .premi { background: var(--carta-2); }
+    .premi-griglia { display: grid; grid-template-columns: 1fr 1.3fr; gap: 64px; align-items: start; }
+    .elenco { list-style: none; }
+    .elenco li { display: flex; gap: 16px; padding: 24px 0; border-bottom: 1px solid var(--linea); }
+    .elenco li:first-child { padding-top: 0; }
+    .elenco svg.icona { margin-top: 4px; color: var(--testo-2); }
+
+    /* Domande */
+    .domande { max-width: 760px; }
+    details { border-bottom: 1px solid var(--linea); padding: 20px 0; }
+    details:first-of-type { border-top: 1px solid var(--linea); margin-top: 32px; }
+    summary { font-weight: 500; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--testo-3); font-family: "JetBrains Mono", monospace; transition: transform 0.2s ease; }
+    details[open] summary::after { transform: rotate(45deg); }
+    details p { margin-top: 8px; }
+
+    /* Chiusura */
+    .finale { text-align: center; padding: 128px 0; }
+    .finale p { max-width: 480px; margin: 0 auto; }
+    .modulo { display: flex; gap: 12px; justify-content: center; align-items: flex-end; margin-top: 32px; flex-wrap: wrap; }
+    .campo { display: flex; flex-direction: column; text-align: left; gap: 8px; }
+    .campo label { font-size: 0.875rem; font-weight: 500; color: var(--testo-2); }
+    .modulo input {
+      min-height: 48px; padding: 12px 16px; width: 300px;
+      border-radius: 10px; border: 1px solid rgba(28, 27, 25, 0.24); background: var(--bianco);
+      font-family: inherit; font-size: 1rem; color: var(--inchiostro);
+    }
+    .grazie { margin-top: 16px; font-weight: 500; color: var(--inchiostro); min-height: 1.6em; }
+
+    footer { padding: 32px 0; text-align: center; font-size: 0.875rem; border-top: 1px solid var(--linea); }
+    footer p { color: var(--testo-3); }
+
+    /* Comparsa dolce allo scroll */
+    .compare { opacity: 0; transform: translateY(16px); transition: opacity 0.6s var(--curva), transform 0.6s var(--curva); }
+    .compare.visibile { opacity: 1; transform: none; }
+    .passo.compare:nth-child(2), .elenco .compare:nth-child(2) { transition-delay: 0.08s; }
+    .passo.compare:nth-child(3), .elenco .compare:nth-child(3) { transition-delay: 0.16s; }
+
+    /* Telefono e tablet */
+    @media (max-width: 860px) {
+      .contenitore { padding: 0 20px; }
+      section { padding: 64px 0; }
+      .eroe { height: 200vh; }
+      .eroe-griglia { grid-template-columns: 1fr; gap: 20px; text-align: center; }
+      .eroe h1 { font-size: 2.25rem; }
+      .eroe p.sotto { font-size: 1rem; margin: 12px auto 16px; }
+      .nota { display: none; }
+      .scena { gap: 8px; }
+      .telefono { width: 168px; height: 310px; border-radius: 32px; padding: 8px; }
+      .schermo { border-radius: 24px; }
+      .ora { top: 10px; font-size: 0.625rem; }
+      .notifica { left: 8px; right: 8px; padding: 8px; gap: 8px; font-size: 0.6875rem; border-radius: 12px; }
+      .notifica small { display: none; }
+      .notifica svg.icona { width: 14px; height: 14px; }
+      .notifica.n1 { top: 32px; }
+      .notifica.n2 { top: 80px; }
+      .notifica.n3 { top: 128px; }
+      .punti { font-size: 2rem; }
+      .blocco svg.icona { width: 28px; height: 28px; margin-bottom: 8px; }
+      .didascalia { font-size: 0.875rem; }
+      .passi { grid-template-columns: 1fr; }
+      .passo, .passo + .passo { padding: 24px 0; border-left: none; border-bottom: 1px solid var(--linea); }
+      .premi-griglia { grid-template-columns: 1fr; gap: 32px; }
+      .modulo input { width: 100%; }
+      .campo { width: 100%; max-width: 360px; }
+    }
+
+    /* Rispetta chi ha "riduci movimento" attivo */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .compare { opacity: 1; transform: none; }
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#contenuto" class="salta">Vai al contenuto</a>
+
+  <!-- BLOCCO 1: barra in alto -->
+  <header>
+    <div class="contenitore barra">
+      <a href="#" class="logo">Fokus</a>
+      <a href="#iscriviti" class="bottone">Avvisami al lancio</a>
+    </div>
+  </header>
+
+  <main id="contenuto">
+    <!-- BLOCCO 2: la promessa + il telefono che si blocca mentre scorri -->
+    <section class="eroe" id="eroe">
+      <div class="eroe-fissa">
+        <div class="contenitore eroe-griglia">
+          <div>
+            <h1>Il telefono resta giù,<br>i voti <span class="evidenzia">salgono</span></h1>
+            <p class="sotto">Fokus blocca le app che ti distraggono mentre studi e ti regala punti per ogni minuto di concentrazione</p>
+            <a href="#iscriviti" class="bottone">Avvisami al lancio</a>
+            <p class="nota">Gratis per gli studenti, nessuna carta richiesta</p>
+          </div>
+
+          <div class="scena">
+            <div class="telefono" aria-hidden="true">
+              <div class="schermo" id="schermo">
+                <div class="ora">16:04</div>
+                <div class="notifica n1">
+                  <svg class="icona" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                  <div>Gruppo classe: 23 messaggi<small>adesso</small></div>
+                </div>
+                <div class="notifica n2">
+                  <svg class="icona" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                  <div>Marco ha una nuova storia<small>2 min fa</small></div>
+                </div>
+                <div class="notifica n3">
+                  <svg class="icona" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.41.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.55-.6-6.58-.69-7.26A4 4 0 0 0 17.32 5z"/></svg>
+                  <div>Energia piena, torna a giocare<small>5 min fa</small></div>
+                </div>
+                <div class="blocco">
+                  <svg class="icona" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <div><span class="punti punti-sfondo" id="punti">0</span></div>
+                  <div class="punti-etichetta">punti guadagnati</div>
+                </div>
+              </div>
+            </div>
+            <p class="didascalia" id="didascalia" aria-live="polite">Scorri e guarda cosa succede quando parte Fokus</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOCCO 3: il problema -->
+    <section class="problema">
+      <div class="contenitore">
+        <h2 class="compare">Apri il libro, arriva una notifica, e sono già passati 40 minuti</h2>
+        <p class="compare">Non è colpa tua: le app sono costruite per non farti smettere. La forza di volontà da sola non basta, ti serve qualcuno che ti tenga il telefono. Fokus fa esattamente questo.</p>
+      </div>
+    </section>
+
+    <!-- BLOCCO 4: come funziona -->
+    <section>
+      <div class="contenitore">
+        <h2 class="compare">Come funziona</h2>
+        <div class="passi">
+          <div class="passo compare">
+            <span class="passo-num">01</span>
+            <h3>Scegli quanto studiare</h3>
+            <p>25 minuti, un'ora, un pomeriggio intero. Decidi tu.</p>
+          </div>
+          <div class="passo compare">
+            <span class="passo-num">02</span>
+            <h3>Fokus blocca le distrazioni</h3>
+            <p>Social, giochi e chat restano chiusi. Chiamate e sveglia funzionano sempre.</p>
+          </div>
+          <div class="passo compare">
+            <span class="passo-num">03</span>
+            <h3>Guadagni punti</h3>
+            <p>Ogni minuto concentrato vale punti. Se molli prima, li perdi.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOCCO 5: i premi -->
+    <section class="premi">
+      <div class="contenitore premi-griglia">
+        <div>
+          <h2 class="compare">Cosa ci fai con i punti</h2>
+          <p class="compare">I punti non sono solo un numero: servono a qualcosa.</p>
+        </div>
+        <ul class="elenco">
+          <li class="compare">
+            <svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <div><h3>Sfide con gli amici</h3><p>Classifica settimanale: chi studia di più vince.</p></div>
+          </li>
+          <li class="compare">
+            <svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+            <div><h3>Serie di giorni</h3><p>Studia ogni giorno e i punti si moltiplicano.</p></div>
+          </li>
+          <li class="compare">
+            <svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/></svg>
+            <div><h3>Pause meritate</h3><p>Spendi i punti per 10 minuti di social senza sensi di colpa.</p></div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- BLOCCO 6: domande frequenti -->
+    <section>
+      <div class="contenitore domande">
+        <h2 class="compare">Domande frequenti</h2>
+        <details class="compare">
+          <summary>Posso sbloccare il telefono in caso di emergenza?</summary>
+          <p>Sì. Chiamate, messaggi dai contatti preferiti e sveglia funzionano sempre.</p>
+        </details>
+        <details class="compare">
+          <summary>Quanto costa?</summary>
+          <p>Per gli studenti è gratis.</p>
+        </details>
+        <details class="compare">
+          <summary>Funziona su iPhone e Android?</summary>
+          <p>Sì, su entrambi.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- BLOCCO 7: chiusura con iscrizione -->
+    <section class="finale" id="iscriviti">
+      <div class="contenitore">
+        <h2 class="compare">Il prossimo esame lo prepari con <span class="evidenzia">Fokus</span></h2>
+        <p class="compare">Lascia la tua email e ti avvisiamo appena esce</p>
+        <form class="modulo" id="modulo">
+          <div class="campo">
+            <label for="email">La tua email</label>
+            <input type="email" id="email" name="email" placeholder="nome@email.it" autocomplete="email" required>
+          </div>
+          <button type="submit" class="bottone">Avvisami</button>
+        </form>
+        <p class="grazie" id="grazie" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- BLOCCO 8: fondo pagina -->
+  <footer>
+    <div class="contenitore">
+      <p>Fokus è un'app inventata: questo è un sito di prova per esercitarsi. Nessun dato viene inviato.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Le sezioni compaiono dolcemente quando arrivano sullo schermo
+    const osservatore = new IntersectionObserver((voci) => {
+      voci.forEach((voce) => {
+        if (voce.isIntersecting) {
+          voce.target.classList.add('visibile');
+          osservatore.unobserve(voce.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.compare').forEach((el) => osservatore.observe(el));
+
+    // Il telefono in alto: si blocca e i punti salgono mentre scorri
+    const eroe = document.getElementById('eroe');
+    const schermo = document.getElementById('schermo');
+    const punti = document.getElementById('punti');
+    const didascalia = document.getElementById('didascalia');
+    let statoBloccato = null;
+    let inAttesa = false;
+
+    function aggiornaScena() {
+      inAttesa = false;
+      const percorso = eroe.offsetHeight - window.innerHeight;
+      const avanzamento = Math.min(Math.max(-eroe.getBoundingClientRect().top / percorso, 0), 1);
+      const bloccato = avanzamento > 0.15;
+
+      if (bloccato !== statoBloccato) {
+        statoBloccato = bloccato;
+        schermo.classList.toggle('bloccato', bloccato);
+        didascalia.innerHTML = bloccato
+          ? '<strong>Fokus attivo.</strong> Solo tu e il libro'
+          : 'Scorri e guarda cosa succede quando parte Fokus';
+      }
+      punti.textContent = bloccato ? Math.round(((avanzamento - 0.15) / 0.85) * 250) : 0;
+    }
+    window.addEventListener('scroll', () => {
+      if (!inAttesa) { inAttesa = true; requestAnimationFrame(aggiornaScena); }
+    }, { passive: true });
+    window.addEventListener('resize', aggiornaScena);
+    aggiornaScena();
+
+    // Il modulo finto: mostra un messaggio, non invia niente
+    document.getElementById('modulo').addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      document.getElementById('grazie').textContent = 'Fatto, ti avvisiamo al lancio (sito di prova: nessun dato inviato)';
+      evento.target.reset();
+    });
+  </script>
+</body>
+</html>
